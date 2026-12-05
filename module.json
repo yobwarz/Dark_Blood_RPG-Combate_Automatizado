@@ -2,14 +2,18 @@
   "id": "sangue-escuro-combate",
   "title": "Sangue Escuro: Combate Automatizado",
   "description": "Resolução assistida de ataques, alvo original, aplicação confirmada por alvo, proteção contra repetição de dano e integração com as expansões Sangue Escuro.",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "compatibility": {
     "minimum": "13",
     "verified": "13"
   },
   "authors": [
     {
-      "name": "Sangue Escuro"
+      "name": "Yob Warz",
+      "url": "https://github.com/yobwarz",
+      "email": "torredomagoy1@gmail.com",
+      "patreon": "https://www.patreon.com/c/EntrePlanos",
+      "discord": "yobwarz#2320"
     }
   ],
   "esmodules": [
@@ -26,7 +30,11 @@
       }
     ]
   },
+  "license": "https://github.com/yobwarz/Dark_Blood_RPG-Combate_Automatizado/blob/main/LICENSE",
+  "readme": "https://github.com/yobwarz/Dark_Blood_RPG-Combate_Automatizado/blob/main/README.md",
+  "bugs": "https://github.com/yobwarz/Dark_Blood_RPG-Combate_Automatizado/issues",
+  "changelog": "https://github.com/yobwarz/Dark_Blood_RPG-Combate_Automatizado/releases",
   "url": "https://github.com/yobwarz/Dark_Blood_RPG-Combate_Automatizado",
   "manifest": "https://raw.githubusercontent.com/yobwarz/Dark_Blood_RPG-Combate_Automatizado/main/module.json",
-  "download": "https://raw.githubusercontent.com/yobwarz/Dark_Blood_RPG-Combate_Automatizado/v0.4.3/dist/sangue-escuro-combate.zip"
+  "download": "https://raw.githubusercontent.com/yobwarz/Dark_Blood_RPG-Combate_Automatizado/v0.4.4/dist/sangue-escuro-combate.zip"
 }

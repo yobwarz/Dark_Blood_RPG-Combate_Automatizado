@@ -12,15 +12,15 @@ export async function aplicarDano(dados,alvoUuids,{mensagem=null}={}){
  await serial('pv:'+ator.uuid,async()=>{
  const vinculado=dados.re4Arsenal?.raio?null:dados.ocorrencia?.alvo??dados.re4?.alvo;if(vinculado&&vinculado!==ator.uuid)throw Error('Este cartão pertence ao alvo registrado no ataque.');
  const ledger={...flag(mensagem,'aplicacoes',{})};if(ledger[ator.uuid]?.estado==='emAplicacao')throw Error('Uma aplicação anterior requer conferência do Mestre. Confira os PV antes de continuar; o dano não será repetido.');if(ledger[ator.uuid]){results.push({ator:ator.uuid,repetido:true});return;}
- const calc=calcularDano(ator,dados),antes=Number(ator.system.pv.value),novo=Math.max(0,antes-calc.dano);const evento={dados:{...dados},dano:calc.dano,pr:calc.pr,novoPV:novo};
+ const calc=calcularDano(ator,dados),antes=Number(ator.system.pv.value);let novo=Math.max(0,antes-calc.dano);const evento={dados:{...dados},dano:calc.dano,pr:calc.pr,novoPV:novo};
  if(Hooks.call('sangueEscuroCombate.preAplicarDano',ator,evento)===false)return;
  if(mensagem){ledger[ator.uuid]={estado:'emAplicacao',antes,dano:calc.dano};await mensagem.setFlag(MODULO,'aplicacoes',ledger);}
- try{if(ator.receberDano)await ator.receberDano(calc.dano,{critico:!!dados.critico,causa:dados.nome??'ataque'});else await ator.update({'system.pv.value':novo});}catch(e){if(mensagem){delete ledger[ator.uuid];await mensagem.setFlag(MODULO,'aplicacoes',ledger);}throw e;}
+ try{if(ator.receberDano){const r=await ator.receberDano(calc.dano,{critico:!!dados.critico,causa:dados.nome??'ataque'});if(Number.isFinite(r?.pv))novo=r.pv;evento.novoPV=novo;}else await ator.update({'system.pv.value':novo});}catch(e){if(mensagem){delete ledger[ator.uuid];await mensagem.setFlag(MODULO,'aplicacoes',ledger);}throw e;}
  if(mensagem){ledger[ator.uuid]={estado:'aplicado',antes,depois:novo,dano:calc.dano,pr:calc.pr};await mensagem.setFlag(MODULO,'aplicacoes',ledger);}
  // Metadados das expansões são preservados integralmente. O hook é emitido uma vez.
  Hooks.callAll('sangueEscuroCombate.danoAplicado',ator,evento);
  if(dados.critico&&dados.efeito&&config('autoEfeitos'))await aplicarEfeitoCritico(ator,dados);
- await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:ator}),content:`<div class="se-flavor sec-cartao"><h3>Dano aplicado</h3><p>${esc(ator.name)} sofre <strong>${calc.dano}</strong>${dados.tipoDano?' de dano '+esc(dados.tipoDano):''}.</p><small>Dano bruto ${esc(dados.total)} · PR efetiva ${calc.pr} · PV ${novo}/${ator.system.pv.max}</small></div>`});results.push({ator:ator.uuid,...calc,novoPV:novo});
+ await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:ator}),content:`<div class="se-flavor sec-cartao"><h3>Dano aplicado</h3><p>${esc(ator.name)} sofre <strong>${calc.dano}</strong>${dados.tipoDano?' de dano '+esc(dados.tipoDano):''}.</p><small>Dano bruto ${esc(dados.total)} · PR efetiva ${calc.pr} · ${game.sangueEscuro?.api?.htmlPV?.(ator,{pv:{value:novo,max:ator.system.pv.max},chat:true})??`PV ${novo}/${ator.system.pv.max}`}</small></div>`});results.push({ator:ator.uuid,...calc,novoPV:novo});
  });
  }return results;});
 }
